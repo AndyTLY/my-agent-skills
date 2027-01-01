@@ -1,16 +1,17 @@
 ---
-name: agent-desktop
-tags: computer-use, desktop-automation, accessibility, ai-agent, gui-automation, cli
+name: agent-desktop-2.0
+tags: computer-use, desktop-automation, accessibility, ai-agent, gui-automation, cli, multi-monitor, multi-agent
 requirements:
   - agent-desktop
 description: >
   Operate desktop GUIs on macOS, Windows, and Linux via native accessibility trees using the
-  agent-desktop CLI. Use when an agent needs to inspect UI state, act on controls (click, type,
-  select, toggle, scroll, drag, shortcuts), manage apps/windows/clipboard/screenshots/notifications,
+  agent-desktop CLI (2.0 optimized workflow). Use when an agent needs to inspect UI state,
+  act on controls (click, type, select, toggle, scroll, drag, shortcuts), run non-intrusive
+  multi-monitor / multi-agent virtual cursor sessions, manage apps/windows/clipboard/screenshots/notifications,
   or run isolated macOS desktop sandboxes.
 ---
 
-# agent-desktop
+# agent-desktop 2.0
 
 CLI that reads and operates desktop apps via the OS accessibility tree. Every command outputs one JSON envelope (`ok`, `data` or `error`). The observe → act → verify loop runs in you.
 
@@ -60,11 +61,12 @@ Action results include `data.disposition` and errors include `error.disposition`
 - **Any other delivery state** may have already landed—retrying can double-submit or undo a `toggle`. Read live state (`get`, `is`, or a fresh snapshot) and inspect `details.post_state` before deciding.
 - Branch on `error.code` and `error.disposition` (message/suggestion text may change). When `details.retryable` is `false`, switch approaches instead of waiting.
 
-## Headless and `--headed`
+## Headless, multi-monitor, and `--headed`
 
 Ref actions are **headless by default**: they use semantic accessibility calls without taking focus, moving the cursor, synthesizing keys, or touching the clipboard. If no semantic path exists, the action fails closed.
 
-Pass global `--headed` only when the user explicitly allows physical input (double-click, hover, drag, focus). Keep headless failures separate—never fall back to `--headed` to mask one. Raw `--xy` coordinates never imply focus. Check the platform skill for OS-specific `--headed` rules.
+- **Multi-monitor & non-hijack:** when the user works on their primary display while AI operates apps on a secondary display, follow [references/multi-monitor-cursors.md](references/multi-monitor-cursors.md): lock target windows with `--window-id`, enable `--cursor --multi-agent` with the snappy preset, and never call `focus-window` or `--headed` without explicit permission. If a complex web app refuses headless delivery, stop and suggest browser-native automation (Chrome DevTools / Playwright) or a macOS Sandbox instead of stealing the mouse.
+- **`--headed` boundary:** pass global `--headed` only when the user explicitly allows physical input (double-click, hover, drag, focus). Never fall back to `--headed` to mask a headless failure. Raw `--xy` coordinates never imply focus.
 
 ## Shell syntax
 
@@ -72,10 +74,11 @@ Examples use POSIX shell. In PowerShell, quote every ref (`'@s8f3k2p9:e1'`) so `
 
 ## References
 
-Open only the reference needed for the current task (also available via `agent-desktop skills get desktop <name>`):
+Open only the reference needed for the current task (core refs are also available via `agent-desktop skills get desktop <name>`):
 
 | Reference | Read when |
 |-----------|-----------|
+| [references/multi-monitor-cursors.md](references/multi-monitor-cursors.md) | Working on a secondary monitor without stealing the user's mouse/focus, or configuring snappy multi-agent virtual cursors |
 | [references/commands-observation.md](references/commands-observation.md) | `snapshot`, `find`, `get`, `is`, `screenshot`, `list-surfaces`, partial trees, `--root` rules |
 | [references/commands-interaction.md](references/commands-interaction.md) | Choosing click, type, set-value, select, toggle, scroll, press, mouse commands, or debugging action errors |
 | [references/commands-system.md](references/commands-system.md) | Launching/closing apps, windows, clipboard, `wait`, `batch`, sessions, multi-agent cursors, tracing |

@@ -6,11 +6,11 @@ Curated, agent-optimized skills for AI coding assistants.
 
 ### [`agent-desktop-2.0`](agent-desktop-2.0/SKILL.md)
 
-Operate desktop GUIs on macOS, Windows, and Linux through native accessibility trees using the [`agent-desktop`](https://agent-browser.dev/desktop) CLI — enhanced with **multi-monitor non-hijack guardrails** and **snappy multi-agent virtual cursors**.
+Operate desktop GUIs on macOS, Windows, and Linux through native accessibility trees using the [`agent-desktop`](https://agent-browser.dev/desktop) CLI — enhanced with **single-screen background mode**, **multi-monitor non-hijack guardrails**, and **snappy multi-agent virtual cursors**.
 
 **What changed in 2.0 (modifications from upstream `vercel-labs/agent-desktop`):**
-- **Multi-monitor non-hijack workflow** — added [`references/multi-monitor-cursors.md`](agent-desktop-2.0/references/multi-monitor-cursors.md) to lock target windows on secondary displays via `--window-id`, forbid silent fallback to `focus-window` or `--headed`, and fail fast with browser/sandbox guidance on complex web apps.
-- **Snappy & Clean multi-agent virtual cursor preset** — standardized `--cursor --multi-agent` with straight, zero-tremor, zero-overshoot fast travel (`--travel-ms 30,120 --bow 0 --overshoot 0 --tremor 0 --dwell-ms 0`), color-coded per-agent IDs, and live intent labels (`--label`).
+- **Single-screen background & multi-monitor workflow** — added [`references/background-and-cursors.md`](agent-desktop-2.0/references/background-and-cursors.md) that auto-adapts to 1 display (operating unminimized apps behind the user's foreground window) or 2+ displays (locking secondary-display windows via `--window-id`), blocking focus/mouse/clipboard hijacks (`focus-window`, `--headed`, bare `press`, `launch --activate`, `clipboard-set`) and failing fast with browser/sandbox guidance on complex web apps.
+- **Snappy & Clean multi-agent virtual cursor preset** — standardized `--cursor --multi-agent` with straight, zero-tremor, zero-overshoot fast travel (`--size 1.0 --travel-ms 30,120 --bow 0 --overshoot 0 --tremor 0 --dwell-ms 0`), color-coded per-agent IDs, live intent labels (`--label`), and one-window-per-agent isolation.
 - **Tighter trigger description** — cuts always-loaded context cost while keeping one clear trigger per distinct capability.
 - **Progressive disclosure** — moved cold-path macOS VM sandbox documentation out of `SKILL.md` into [`references/sandboxes.md`](agent-desktop-2.0/references/sandboxes.md).
 - **Scannable error table** — turned dense ref-error bullets into a quick-reference lookup table.
@@ -25,10 +25,10 @@ my-agent-skills/
 └── agent-desktop-2.0/
     ├── SKILL.md
     └── references/
+        ├── background-and-cursors.md
         ├── commands-interaction.md
         ├── commands-observation.md
         ├── commands-system.md
-        ├── multi-monitor-cursors.md
         ├── sandboxes.md
         └── workflows.md
 ```
